@@ -1,0 +1,1077 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>金色密钥科技卡片系统</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;700&family=Exo+2:wght@300;400;600&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        :root {
+            --primary: #0a081f;
+            --secondary: #1a1735;
+            --accent: #ffd700;
+            --accent-dark: #d4b000;
+            --text-primary: #ffffff;
+            --text-secondary: #d0d0ff;
+            --card-bg: rgba(15, 12, 40, 0.85);
+        }
+        
+        body {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            min-height: 100vh;
+            padding: 20px;
+            color: var(--text-secondary);
+            font-family: 'Exo 2', sans-serif;
+            overflow-x: hidden;
+            position: relative;
+        }
+        
+        .grid-bg {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: 
+                radial-gradient(circle at 20% 30%, rgba(25, 20, 80, 0.8) 0%, transparent 40%),
+                radial-gradient(circle at 80% 70%, rgba(40, 30, 120, 0.6) 0%, transparent 40%),
+                repeating-linear-gradient(0deg, rgba(25, 20, 80, 0.1), rgba(25, 20, 80, 0.1) 1px, transparent 1px, transparent 10px),
+                repeating-linear-gradient(90deg, rgba(25, 20, 80, 0.1), rgba(25, 20, 80, 0.1) 1px, transparent 1px, transparent 10px);
+            z-index: 1;
+        }
+        
+        .glowing-dot {
+            position: fixed;
+            width: 300px;
+            height: 300px;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(255, 215, 0, 0.15), transparent 70%);
+            filter: blur(30px);
+            z-index: 2;
+        }
+        
+        .dot-1 {
+            top: 10%;
+            left: 10%;
+        }
+        
+        .dot-2 {
+            bottom: 20%;
+            right: 15%;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            position: relative;
+            z-index: 3;
+        }
+        
+        header {
+            text-align: center;
+            padding: 30px 0 25px;
+            position: relative;
+        }
+        
+        .logo {
+            font-size: 2.5rem;
+            font-weight: 700;
+            margin-bottom: 15px;
+            color: var(--text-primary);
+            text-shadow: 0 0 15px rgba(255, 215, 0, 0.5);
+            font-family: 'Orbitron', sans-serif;
+            letter-spacing: 2px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 15px;
+        }
+        
+        .logo-icon {
+            color: var(--accent);
+            text-shadow: 
+                0 0 10px rgba(255, 215, 0, 0.8),
+                0 0 20px rgba(255, 215, 0, 0.6),
+                0 0 30px rgba(255, 215, 0, 0.4);
+            font-size: 2.2rem;
+            animation: glow 2s infinite alternate;
+        }
+        
+        .subtitle {
+            font-size: 1.2rem;
+            max-width: 700px;
+            margin: 0 auto;
+            color: var(--text-secondary);
+            font-weight: 300;
+            letter-spacing: 1px;
+            line-height: 1.7;
+        }
+        
+        /* 顶部文本区 */
+        .top-text-area {
+            background: var(--card-bg);
+            border-radius: 12px;
+            border: 1px solid rgba(255, 215, 0, 0.2);
+            box-shadow: 
+                0 0 20px rgba(255, 215, 0, 0.1),
+                0 10px 30px rgba(0, 0, 0, 0.4);
+            padding: 25px;
+            margin: 25px 0 35px;
+            position: relative;
+            backdrop-filter: blur(5px);
+        }
+        
+        .top-text-area::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 5px;
+            background: linear-gradient(90deg, #ff56a0, #ff6a5a);
+        }
+        
+        .top-text-area h3 {
+            font-size: 1.4rem;
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: 20px;
+            text-shadow: 0 0 10px rgba(255, 86, 160, 0.3);
+            font-family: 'Orbitron', sans-serif;
+            letter-spacing: 1px;
+        }
+        
+        .top-text-area p {
+            color: var(--text-secondary);
+            font-size: 1.05rem;
+            line-height: 1.8;
+            margin-bottom: 15px;
+        }
+        
+        .cards-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 25px;
+            margin: 40px 0;
+        }
+        
+        .card {
+            background: var(--card-bg);
+            border-radius: 12px;
+            border: 1px solid rgba(255, 215, 0, 0.2);
+            box-shadow: 
+                0 0 20px rgba(255, 215, 0, 0.1),
+                0 10px 30px rgba(0, 0, 0, 0.4);
+            overflow: hidden;
+            transition: all 0.3s ease;
+            position: relative;
+            min-height: 220px;
+            display: flex;
+            flex-direction: column;
+            backdrop-filter: blur(5px);
+            cursor: pointer;
+        }
+        
+        .card:hover {
+            transform: translateY(-8px);
+            box-shadow: 
+                0 0 30px rgba(255, 215, 0, 0.3),
+                0 15px 40px rgba(0, 0, 0, 0.5);
+            border-color: rgba(255, 215, 0, 0.4);
+        }
+        
+        .card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 5px;
+            background: linear-gradient(90deg, var(--accent), var(--accent-dark));
+        }
+        
+        .card-content {
+            padding: 25px;
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            z-index: 2;
+        }
+        
+        .card-title {
+            font-size: 1.5rem;
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: 15px;
+            text-shadow: 0 0 10px rgba(255, 215, 0, 0.3);
+            font-family: 'Orbitron', sans-serif;
+            letter-spacing: 1px;
+        }
+        
+        .card-desc {
+            color: var(--text-secondary);
+            font-size: 1rem;
+            line-height: 1.6;
+            font-weight: 300;
+            white-space: pre-line;
+        }
+        
+        .card-footer {
+            padding: 15px 25px;
+            background: rgba(10, 8, 30, 0.7);
+            border-top: 1px solid rgba(255, 215, 0, 0.15);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .card-tag {
+            background: rgba(255, 215, 0, 0.15);
+            color: var(--accent);
+            border-radius: 20px;
+            padding: 6px 15px;
+            font-size: 0.85rem;
+            font-weight: 500;
+        }
+        
+        .key-icon {
+            color: var(--accent);
+            font-size: 1.4rem;
+            transition: all 0.3s;
+        }
+        
+        .card:hover .key-icon {
+            text-shadow: 0 0 15px rgba(255, 215, 0, 0.8);
+            transform: scale(1.1);
+        }
+        
+        /* 底部文本区 */
+        .bottom-text-area {
+            background: var(--card-bg);
+            border-radius: 12px;
+            border: 1px solid rgba(255, 215, 0, 0.2);
+            box-shadow: 
+                0 0 20px rgba(255, 215, 0, 0.1),
+                0 10px 30px rgba(0, 0, 0, 0.4);
+            padding: 30px;
+            margin: 50px 0 30px;
+            position: relative;
+            overflow: hidden;
+            backdrop-filter: blur(5px);
+        }
+        
+        .bottom-text-area::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 5px;
+            background: linear-gradient(90deg, #56b4ff, #6a5af9);
+        }
+        
+        .bottom-text-area h3 {
+            font-size: 1.4rem;
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: 25px;
+            text-shadow: 0 0 10px rgba(86, 180, 255, 0.3);
+            font-family: 'Orbitron', sans-serif;
+            letter-spacing: 1px;
+        }
+        
+        .bottom-text-area p {
+            color: var(--text-secondary);
+            font-size: 1.05rem;
+            line-height: 1.8;
+            margin-bottom: 20px;
+        }
+        
+        .bottom-text-area ul {
+            padding-left: 25px;
+            margin-top: 15px;
+        }
+        
+        .bottom-text-area li {
+            margin-bottom: 12px;
+            color: var(--text-secondary);
+            line-height: 1.6;
+            position: relative;
+        }
+        
+        .bottom-text-area li:before {
+            content: '•';
+            color: #56b4ff;
+            font-size: 1.5rem;
+            position: absolute;
+            left: -20px;
+            top: -5px;
+        }
+        
+        footer {
+            text-align: center;
+            padding: 40px 0 20px;
+            color: rgba(208, 208, 255, 0.7);
+            font-size: 0.9rem;
+            margin-top: 20px;
+            border-top: 1px solid rgba(255, 215, 0, 0.1);
+        }
+        
+        /* 编辑模式 */
+        .edit-mode {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background: var(--accent);
+            color: var(--primary);
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 1.5rem;
+            z-index: 100;
+            cursor: pointer;
+            box-shadow: 0 0 20px rgba(255, 215, 0, 0.5);
+            transition: all 0.3s;
+        }
+        
+        .edit-mode:hover {
+            transform: scale(1.1);
+        }
+        
+        .edit-panel {
+            position: fixed;
+            top: 0;
+            right: -400px;
+            width: 380px;
+            height: 100vh;
+            background: rgba(15, 12, 40, 0.95);
+            backdrop-filter: blur(10px);
+            border-left: 1px solid var(--accent);
+            z-index: 99;
+            padding: 30px 20px;
+            overflow-y: auto;
+            transition: right 0.4s ease;
+        }
+        
+        .edit-panel.active {
+            right: 0;
+        }
+        
+        .edit-panel h2 {
+            color: var(--accent);
+            font-family: 'Orbitron', sans-serif;
+            margin-bottom: 25px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .edit-group {
+            margin-bottom: 20px;
+        }
+        
+        .edit-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: var(--text-secondary);
+            font-weight: 500;
+        }
+        
+        .edit-group input,
+        .edit-group textarea {
+            width: 100%;
+            padding: 12px;
+            background: rgba(10, 8, 30, 0.7);
+            border: 1px solid rgba(255, 215, 0, 0.3);
+            border-radius: 8px;
+            color: var(--text-primary);
+            font-family: 'Exo 2', sans-serif;
+        }
+        
+        .edit-group textarea {
+            min-height: 100px;
+            resize: vertical;
+        }
+        
+        .save-btn {
+            background: var(--accent);
+            color: var(--primary);
+            border: none;
+            padding: 14px 20px;
+            border-radius: 8px;
+            font-weight: 600;
+            width: 100%;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-family: 'Orbitron', sans-serif;
+            letter-spacing: 1px;
+            margin-top: 20px;
+        }
+        
+        .save-btn:hover {
+            background: var(--accent-dark);
+        }
+        
+        /* 密码保护 */
+        .password-layer {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(10, 8, 30, 0.95);
+            backdrop-filter: blur(10px);
+            z-index: 999;
+            display: none; /* 初始隐藏 */
+            justify-content: center;
+            align-items: center;
+            flex-direction: column;
+            padding: 20px;
+        }
+        
+        .password-box {
+            background: var(--card-bg);
+            border: 1px solid var(--accent);
+            border-radius: 12px;
+            padding: 40px;
+            max-width: 500px;
+            width: 100%;
+            text-align: center;
+            box-shadow: 0 0 40px rgba(255, 215, 0, 0.3);
+        }
+        
+        .password-box h2 {
+            color: var(--accent);
+            font-family: 'Orbitron', sans-serif;
+            margin-bottom: 25px;
+            font-size: 1.8rem;
+        }
+        
+        .password-box p {
+            color: var(--text-secondary);
+            margin-bottom: 30px;
+            font-size: 1.1rem;
+            line-height: 1.6;
+        }
+        
+        .password-input {
+            width: 100%;
+            padding: 15px 20px;
+            background: rgba(10, 8, 30, 0.7);
+            border: 2px solid var(--accent);
+            border-radius: 8px;
+            color: var(--text-primary);
+            font-size: 1.1rem;
+            margin-bottom: 25px;
+            text-align: center;
+            font-family: 'Orbitron', sans-serif;
+            letter-spacing: 2px;
+        }
+        
+        .password-btn {
+            background: var(--accent);
+            color: var(--primary);
+            border: none;
+            padding: 15px 40px;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-family: 'Orbitron', sans-serif;
+            letter-spacing: 1px;
+            font-size: 1.1rem;
+        }
+        
+        .password-btn:hover {
+            background: var(--accent-dark);
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(255, 215, 0, 0.4);
+        }
+
+        .cancel-btn {
+            background: #6c757d;
+            margin-left: 15px;
+        }
+        
+        .button-group {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+        }
+        
+        /* 动画效果 */
+        @keyframes glow {
+            0% {
+                text-shadow: 
+                    0 0 10px rgba(255, 215, 0, 0.8),
+                    0 0 20px rgba(255, 215, 0, 0.6),
+                    0 0 30px rgba(255, 215, 0, 0.4);
+            }
+            100% {
+                text-shadow: 
+                    0 0 15px rgba(255, 215, 0, 1),
+                    0 0 30px rgba(255, 215, 0, 0.8),
+                    0 0 45px rgba(255, 215, 0, 0.6);
+            }
+        }
+        
+        @keyframes float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+        
+        .floating {
+            animation: float 6s ease-in-out infinite;
+        }
+        
+        /* 响应式设计 */
+        @media (max-width: 900px) {
+            .cards-container {
+                grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            }
+            
+            .edit-panel {
+                width: 320px;
+            }
+        }
+        
+        @media (max-width: 600px) {
+            .cards-container {
+                grid-template-columns: 1fr;
+            }
+            
+            .card {
+                height: auto;
+            }
+            
+            .logo {
+                font-size: 2rem;
+            }
+            
+            .subtitle {
+                font-size: 1rem;
+            }
+            
+            .edit-panel {
+                width: 100%;
+                right: -100%;
+            }
+            
+            .password-box {
+                padding: 25px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- 密码保护层 -->
+    <div class="password-layer" id="passwordLayer">
+        <div class="password-box">
+            <h2><i class="fas fa-lock"></i> 管理员访问</h2>
+            <p>此页面包含受保护的管理功能，请输入管理员密码以继续访问。</p>
+            <input type="password" class="password-input" id="passwordInput" placeholder="输入管理员密码">
+            <div class="button-group">
+                <button class="password-btn cancel-btn" id="passwordCancelBtn">取消</button>
+                <button class="password-btn" id="passwordBtn">验证身份</button>
+            </div>
+        </div>
+    </div>
+    
+    <!-- 背景元素 -->
+    <div class="grid-bg"></div>
+    <div class="glowing-dot dot-1"></div>
+    <div class="glowing-dot dot-2"></div>
+    
+    <div class="container">
+        <header>
+            <div class="logo floating">
+                <i class="fas fa-key logo-icon"></i>
+                <span id="mainTitle">金钥科技系统</span>
+            </div>
+            <p class="subtitle" id="subTitle">创新科技解决方案 | 未来科技体验 | 数字化变革</p>
+        </header>
+        
+        <!-- 顶部文本区 -->
+        <div class="top-text-area" id="topTextArea">
+            <h3>关于金钥科技</h3>
+            <p>金钥科技致力于开发前沿科技解决方案，推动行业创新与数字化转型。我们的核心技术团队拥有20年以上的行业经验，专注于量子计算、人工智能和网络安全领域的研究与应用。</p>
+            <p>通过融合创新技术与行业洞察，我们为企业提供定制化的解决方案，帮助客户在数字化浪潮中保持竞争优势，实现可持续增长。</p>
+        </div>
+        
+        <!-- 卡片区域 -->
+        <div class="cards-container" id="cardsContainer">
+            <!-- 卡片由JavaScript动态生成 -->
+        </div>
+        
+        <!-- 底部文本区 -->
+        <div class="bottom-text-area" id="bottomTextArea">
+            <h3>我们的技术优势</h3>
+            <p>金钥科技在多个技术领域处于行业领先地位：</p>
+            <ul>
+                <li><strong>量子安全加密</strong>：采用量子密钥分发技术，提供无法破解的安全通信</li>
+                <li><strong>人工智能平台</strong>：自研AI框架实现比传统方案快10倍的训练速度</li>
+                <li><strong>边缘计算优化</strong>：减少80%的延迟，提升终端设备处理能力</li>
+                <li><strong>区块链融合</strong>：创新的混合链技术实现每秒10万笔交易处理</li>
+            </ul>
+            <p>我们的技术已获得20多项国际专利，服务全球超过500家企业客户，包括世界500强企业和创新科技公司。</p>
+        </div>
+        
+        <footer>
+            <p>© 2023 金钥科技系统 | 创新驱动未来 | 版本 3.2.1</p>
+            <p>安全认证：ISO/IEC 27001 | FIPS 140-3 Level 4 | Common Criteria EAL 6+</p>
+        </footer>
+    </div>
+    
+    <!-- 编辑按钮 -->
+    <div class="edit-mode" id="editToggle">
+        <i class="fas fa-edit"></i>
+    </div>
+    
+    <!-- 编辑面板 -->
+    <div class="edit-panel" id="editPanel">
+        <h2><i class="fas fa-sliders-h"></i> 内容编辑器</h2>
+        
+        <div class="edit-group">
+            <label>主标题</label>
+            <input type="text" id="mainTitleInput" placeholder="输入主标题">
+        </div>
+        
+        <div class="edit-group">
+            <label>副标题</label>
+            <input type="text" id="subTitleInput" placeholder="输入副标题">
+        </div>
+        
+        <div class="edit-group">
+            <label>顶部文本区标题</label>
+            <input type="text" id="topTextTitle" placeholder="输入顶部文本区标题">
+        </div>
+        
+        <div class="edit-group">
+            <label>顶部文本区内容</label>
+            <textarea id="topTextContent" placeholder="输入顶部文本区内容（支持多行）"></textarea>
+        </div>
+        
+        <div class="edit-group">
+            <label>底部文本区标题</label>
+            <input type="text" id="bottomTextTitle" placeholder="输入底部文本区标题">
+        </div>
+        
+        <div class="edit-group">
+            <label>底部文本区内容</label>
+            <textarea id="bottomTextContent" placeholder="输入底部文本区内容（支持HTML）"></textarea>
+        </div>
+        
+        <hr style="border-color: rgba(255,215,0,0.3); margin: 25px 0;">
+        
+        <div class="edit-group">
+            <label>卡片管理</label>
+            <select id="cardSelector">
+                <option value="new">+ 添加新卡片</option>
+            </select>
+        </div>
+        
+        <div class="edit-group">
+            <label>卡片标题</label>
+            <input type="text" id="cardTitle" placeholder="输入卡片标题">
+        </div>
+        
+        <div class="edit-group">
+            <label>卡片描述</label>
+            <textarea id="cardDesc" placeholder="输入卡片描述（支持多行）"></textarea>
+        </div>
+        
+        <div class="edit-group">
+            <label>卡片标签</label>
+            <input type="text" id="cardTag" placeholder="输入卡片标签">
+        </div>
+        
+        <div class="edit-group">
+            <label>卡片跳转链接</label>
+            <input type="text" id="cardLink" placeholder="输入卡片跳转链接">
+        </div>
+        
+        <button class="save-btn" id="saveContent">
+            <i class="fas fa-save"></i> 保存所有内容
+        </button>
+    </div>
+
+    <script>
+        // 卡片数据
+        let cards = [
+            {
+                id: 1,
+                title: "量子计算平台",
+                desc: "探索下一代计算技术，解决传统计算机无法处理的复杂问题\n性能提升：比传统计算机快1000倍",
+                tag: "量子技术",
+                link: "https://example.com/quantum"
+            },
+            {
+                id: 2,
+                title: "神经接口研究",
+                desc: "人机交互的未来，实现大脑与计算机的无缝连接\n应用领域：医疗康复、增强现实、智能控制",
+                tag: "人工智能",
+                link: "https://example.com/neural"
+            },
+            {
+                id: 3,
+                title: "全息投影技术",
+                desc: "下一代显示技术，创建逼真的三维虚拟对象\n分辨率：8K全息影像，120Hz刷新率",
+                tag: "显示技术",
+                link: "https://example.com/hologram"
+            },
+            {
+                id: 4,
+                title: "量子加密通信",
+                desc: "基于量子力学原理的绝对安全通信解决方案\n安全级别：军事级加密，无法破解",
+                tag: "网络安全",
+                link: "https://example.com/encryption"
+            },
+            {
+                id: 5,
+                title: "太空探索计划",
+                desc: "人类迈向星际文明的下一步，建立月球和火星基地\n第一阶段：2025年建立月球永久基地",
+                tag: "航天科技",
+                link: "https://example.com/space"
+            },
+            {
+                id: 6,
+                title: "纳米机器人医疗",
+                desc: "微观医疗机器人，实现精准靶向治疗和细胞修复\n应用：癌症治疗、组织修复、药物递送",
+                tag: "生物科技",
+                link: "https://example.com/nano"
+            }
+        ];
+        
+        // 文本区数据
+        let textAreas = {
+            mainTitle: "金钥科技系统",
+            subTitle: "创新科技解决方案 | 未来科技体验 | 数字化变革",
+            topText: {
+                title: "关于金钥科技",
+                content: "金钥科技致力于开发前沿科技解决方案，推动行业创新与数字化转型。我们的核心技术团队拥有20年以上的行业经验，专注于量子计算、人工智能和网络安全领域的研究与应用。\n\n通过融合创新技术与行业洞察，我们为企业提供定制化的解决方案，帮助客户在数字化浪潮中保持竞争优势，实现可持续增长。"
+            },
+            bottomText: {
+                title: "我们的技术优势",
+                content: `<p>金钥科技在多个技术领域处于行业领先地位：</p>
+                <ul>
+                    <li><strong>量子安全加密</strong>：采用量子密钥分发技术，提供无法破解的安全通信</li>
+                    <li><strong>人工智能平台</strong>：自研AI框架实现比传统方案快10倍的训练速度</li>
+                    <li><strong>边缘计算优化</strong>：减少80%的延迟，提升终端设备处理能力</li>
+                    <li><strong>区块链融合</strong>：创新的混合链技术实现每秒10万笔交易处理</li>
+                </ul>
+                <p>我们的技术已获得20多项国际专利，服务全球超过500家企业客户，包括世界500强企业和创新科技公司。</p>`
+            }
+        };
+        
+        // 当前选中的卡片ID
+        let currentCardId = null;
+        
+        // 管理员密码
+        const ADMIN_PASSWORD = "goldenkey123"; // 您可以修改此密码
+        
+        // 初始化函数
+        function initApp() {
+            // 首先隐藏密码层
+            document.getElementById('passwordLayer').style.display = 'none';
+            
+            // 尝试从localStorage加载保存的数据
+            loadData();
+            
+            // 渲染内容（无论是否管理员，都要渲染）
+            renderContent();
+            
+            // 设置卡片选择器
+            setupCardSelector();
+            
+            // 设置事件监听器
+            setupEventListeners();
+            
+            // 更新编辑表单
+            updateEditForm();
+            
+            // 检查认证状态，决定是否显示编辑按钮
+            const isAuthenticated = localStorage.getItem('isAuthenticated') === 'true';
+            if (isAuthenticated) {
+                document.getElementById('editToggle').style.display = 'flex';
+            } else {
+                document.getElementById('editToggle').style.display = 'none';
+            }
+        }
+        
+        // 检查密码
+        function checkPassword() {
+            const passwordInput = document.getElementById('passwordInput').value;
+            
+            if (passwordInput === ADMIN_PASSWORD) {
+                // 密码正确
+                localStorage.setItem('isAuthenticated', 'true');
+                document.getElementById('passwordLayer').style.display = 'none';
+                document.getElementById('editToggle').style.display = 'flex';
+                document.getElementById('passwordInput').value = '';
+            } else {
+                alert('密码错误！请重试');
+                document.getElementById('passwordInput').value = '';
+                document.getElementById('passwordInput').focus();
+            }
+        }
+        
+        // 渲染所有内容
+        function renderContent() {
+            // 更新标题
+            document.getElementById('mainTitle').textContent = textAreas.mainTitle;
+            document.getElementById('subTitle').textContent = textAreas.subTitle;
+            
+            // 更新文本区
+            document.getElementById('topTextArea').innerHTML = `
+                <h3>${textAreas.topText.title}</h3>
+                <p>${textAreas.topText.content.replace(/\n/g, '</p><p>')}</p>
+            `;
+            
+            document.getElementById('bottomTextArea').innerHTML = `
+                <h3>${textAreas.bottomText.title}</h3>
+                ${textAreas.bottomText.content}
+            `;
+            
+            // 渲染卡片
+            renderCards();
+        }
+        
+        // 渲染卡片
+        function renderCards() {
+            const container = document.getElementById('cardsContainer');
+            container.innerHTML = '';
+            
+            cards.forEach(card => {
+                const cardElement = document.createElement('div');
+                cardElement.className = 'card';
+                cardElement.innerHTML = `
+                    <div class="card-content">
+                        <h3 class="card-title">${card.title}</h3>
+                        <p class="card-desc">${card.desc}</p>
+                    </div>
+                    <div class="card-footer">
+                        <span class="card-tag">${card.tag}</span>
+                        <div class="key-icon">
+                            <i class="fas fa-key"></i>
+                        </div>
+                    </div>
+                `;
+                
+                // 添加点击事件
+                cardElement.addEventListener('click', function() {
+                    if (card.link) {
+                        window.open(card.link, '_blank');
+                    }
+                });
+                
+                container.appendChild(cardElement);
+            });
+        }
+        
+        // 设置卡片选择器
+        function setupCardSelector() {
+            const selector = document.getElementById('cardSelector');
+            selector.innerHTML = '<option value="new">+ 添加新卡片</option>';
+            
+            cards.forEach(card => {
+                const option = document.createElement('option');
+                option.value = card.id;
+                option.textContent = card.title;
+                selector.appendChild(option);
+            });
+        }
+        
+        // 加载保存的数据
+        function loadData() {
+            const savedCards = localStorage.getItem('goldenKeyCards');
+            const savedTextAreas = localStorage.getItem('goldenKeyTextAreas');
+            
+            if (savedCards) {
+                cards = JSON.parse(savedCards);
+            }
+            
+            if (savedTextAreas) {
+                textAreas = JSON.parse(savedTextAreas);
+            }
+        }
+        
+        // 保存数据
+        function saveData() {
+            localStorage.setItem('goldenKeyCards', JSON.stringify(cards));
+            localStorage.setItem('goldenKeyTextAreas', JSON.stringify(textAreas));
+            alert('内容已保存！');
+        }
+        
+        // 更新编辑表单
+        function updateEditForm() {
+            // 更新文本区表单
+            document.getElementById('mainTitleInput').value = textAreas.mainTitle;
+            document.getElementById('subTitleInput').value = textAreas.subTitle;
+            document.getElementById('topTextTitle').value = textAreas.topText.title;
+            document.getElementById('topTextContent').value = textAreas.topText.content;
+            document.getElementById('bottomTextTitle').value = textAreas.bottomText.title;
+            document.getElementById('bottomTextContent').value = textAreas.bottomText.content;
+            
+            // 更新卡片表单
+            if (currentCardId === 'new') {
+                // 新卡片
+                document.getElementById('cardTitle').value = '';
+                document.getElementById('cardDesc').value = '';
+                document.getElementById('cardTag').value = '';
+                document.getElementById('cardLink').value = '';
+            } else if (currentCardId) {
+                // 现有卡片
+                const card = cards.find(c => c.id === currentCardId);
+                if (card) {
+                    document.getElementById('cardTitle').value = card.title;
+                    document.getElementById('cardDesc').value = card.desc;
+                    document.getElementById('cardTag').value = card.tag;
+                    document.getElementById('cardLink').value = card.link || '';
+                }
+            }
+        }
+        
+        // 保存卡片内容
+        function saveCard() {
+            const title = document.getElementById('cardTitle').value;
+            const desc = document.getElementById('cardDesc').value;
+            const tag = document.getElementById('cardTag').value;
+            const link = document.getElementById('cardLink').value;
+            
+            if (!title || !desc || !tag) {
+                alert('请填写卡片的所有字段');
+                return;
+            }
+            
+            if (currentCardId === 'new') {
+                // 添加新卡片
+                const newCard = {
+                    id: cards.length > 0 ? Math.max(...cards.map(c => c.id)) + 1 : 1,
+                    title,
+                    desc,
+                    tag,
+                    link
+                };
+                cards.push(newCard);
+            } else if (currentCardId) {
+                // 更新现有卡片
+                const cardIndex = cards.findIndex(c => c.id === currentCardId);
+                if (cardIndex !== -1) {
+                    cards[cardIndex] = {
+                        ...cards[cardIndex],
+                        title,
+                        desc,
+                        tag,
+                        link
+                    };
+                }
+            }
+            
+            // 重新渲染
+            renderCards();
+            setupCardSelector();
+            
+            // 重置为添加新卡片状态
+            document.getElementById('cardSelector').value = 'new';
+            currentCardId = 'new';
+            updateEditForm();
+        }
+        
+        // 设置事件监听器
+        function setupEventListeners() {
+            // 编辑模式切换
+            document.getElementById('editToggle').addEventListener('click', function() {
+                const isAuthenticated = localStorage.getItem('isAuthenticated') === 'true';
+                
+                if (isAuthenticated) {
+                    document.getElementById('editPanel').classList.toggle('active');
+                } else {
+                    document.getElementById('passwordLayer').style.display = 'flex';
+                    document.getElementById('passwordInput').focus();
+                }
+            });
+            
+            // 卡片选择器
+            document.getElementById('cardSelector').addEventListener('change', function() {
+                currentCardId = this.value === 'new' ? 'new' : parseInt(this.value);
+                updateEditForm();
+            });
+            
+            // 保存按钮
+            document.getElementById('saveContent').addEventListener('click', function() {
+                // 保存文本区内容
+                textAreas.mainTitle = document.getElementById('mainTitleInput').value;
+                textAreas.subTitle = document.getElementById('subTitleInput').value;
+                textAreas.topText.title = document.getElementById('topTextTitle').value;
+                textAreas.topText.content = document.getElementById('topTextContent').value;
+                textAreas.bottomText.title = document.getElementById('bottomTextTitle').value;
+                textAreas.bottomText.content = document.getElementById('bottomTextContent').value;
+                
+                // 保存卡片内容
+                if (currentCardId) {
+                    saveCard();
+                }
+                
+                // 重新渲染内容
+                renderContent();
+                
+                // 保存所有数据
+                saveData();
+            });
+            
+            // 密码验证按钮
+            document.getElementById('passwordBtn').addEventListener('click', checkPassword);
+            
+            // 密码输入框回车事件
+            document.getElementById('passwordInput').addEventListener('keyup', function(event) {
+                if (event.key === 'Enter') {
+                    checkPassword();
+                }
+            });
+            
+            // 取消按钮
+            document.getElementById('passwordCancelBtn').addEventListener('click', function() {
+                document.getElementById('passwordLayer').style.display = 'none';
+                document.getElementById('passwordInput').value = '';
+            });
+        }
+        
+        // 初始化应用
+        document.addEventListener('DOMContentLoaded', initApp);
+        
+        // 背景动画
+        const dots = document.querySelectorAll('.glowing-dot');
+        let scale = 1;
+        let growing = true;
+        
+        function animateDots() {
+            if (growing) {
+                scale += 0.002;
+                if (scale > 1.2) growing = false;
+            } else {
+                scale -= 0.002;
+                if (scale < 1) growing = true;
+            }
+            
+            dots.forEach(dot => {
+                dot.style.transform = `scale(${scale})`;
+            });
+            
+            requestAnimationFrame(animateDots);
+        }
+        
+        animateDots();
+    </script>
+</body>
+</html>
